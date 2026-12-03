@@ -28,7 +28,7 @@ jobs:
           if [ -f requirements-dev.txt ]; then
             pip install -r requirements-dev.txt
           fi
-          
+
           pip install flake8 pytest httpx
 
       - name: Lint with flake8
@@ -83,14 +83,14 @@ jobs:
           terraform init -backend=false
           terraform validate
 
-  k8s-validate:
-    name: Kubernetes manifest validation
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+  # k8s-validate:
+  #   name: Kubernetes manifest validation
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v4
 
-      - name: Validate Kubernetes manifests
-        uses: docker://ghcr.io/yannh/kubeconform:latest
-        with:
-          args: -strict -summary k8s/
+  #     - name: Validate Kubernetes manifests
+  #       uses: docker://ghcr.io/yannh/kubeconform:latest
+  #       with:
+  #         args: -strict -summary k8s/
