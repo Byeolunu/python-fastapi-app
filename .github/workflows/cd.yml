@@ -19,7 +19,6 @@ jobs:
 
     outputs:
       image_tag: ${{ steps.meta.outputs.sha_short }}
-
     environment: production
 
     steps:
