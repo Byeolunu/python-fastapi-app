@@ -60,4 +60,4 @@ MIT. See [LICENSE](./LICENSE).
 
 Testing GitHub Actions pull_request event.
 
-TP6 - CI/CD deployment on OpenShift
+TP6 - CI/CD deployment on OpenShift.
