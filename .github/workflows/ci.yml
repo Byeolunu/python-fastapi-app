@@ -86,16 +86,42 @@ jobs:
   k8s-validate:
     name: Kubernetes manifest validation
     runs-on: ubuntu-latest
+    env:
+      # pinned so the schema can't change under you
+      OPENSHIFT_API_SHA: a9b3f04dd8db4c20aacca607afeff8ddbc25d863
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Generate OpenShift Route schema from the official CRD
+        run: |
+          pip install pyyaml
+          mkdir -p .schemas && cd .schemas
+          curl -sSfLO "https://raw.githubusercontent.com/openshift/api/${OPENSHIFT_API_SHA}/route/v1/zz_generated.crd-manifests/routes.crd.yaml"
+          curl -sSfLO "https://raw.githubusercontent.com/yannh/kubeconform/v0.8.0/scripts/openapi2jsonschema.py"
+          FILENAME_FORMAT='{kind}_{version}' python3 openapi2jsonschema.py routes.crd.yaml
+          python3 - <<'PY'
+          import json
+          p = "route_v1.json"
+          s = json.load(open(p))
+          spec = s["properties"]["spec"]
+          # CRD ships "anyOf: null" on targetPort (int-or-string) -> invalid schema
+          spec["properties"]["port"]["properties"]["targetPort"]["anyOf"] = [
+              {"type": "integer"}, {"type": "string"}]
+          # API server defaults wildcardPolicy=None before validating; kubeconform doesn't
+          for rule in spec["allOf"]:
+              if any("wildcardPolicy" in json.dumps(b) for b in rule.get("anyOf", [])):
+                  rule["anyOf"].append({"not": {"required": ["wildcardPolicy"]}})
+          json.dump(s, open(p, "w"), indent=2)
+          PY
+          rm routes.crd.yaml openapi2jsonschema.py
+
       - name: Validate Kubernetes manifests
-        uses: docker://ghcr.io/yannh/kubeconform:latest
+        uses: docker://ghcr.io/yannh/kubeconform:v0.8.0
         with:
-         args: >-
-          -strict -summary
-          -kubernetes-version 3.8.0
-          -schema-location default
-          -schema-location https://raw.githubusercontent.com/garethr/openshift-json-schema/master/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}.json
-          k8s/
+          args: >-
+            -strict -summary -verbose
+            -kubernetes-version 1.30.0
+            -schema-location default
+            -schema-location .schemas/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json
+            k8s/
