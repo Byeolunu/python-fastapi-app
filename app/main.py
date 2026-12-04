@@ -18,5 +18,5 @@ def health():
     return {"ok": True}
 
 @app.get("/medicine")
-def health():
-    return {"ok": "false"}
+def medicine():
+    return {"ok": False}
