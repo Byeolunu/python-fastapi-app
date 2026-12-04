@@ -87,7 +87,6 @@ jobs:
     name: Kubernetes manifest validation
     runs-on: ubuntu-latest
     env:
-      # pinned so the schema can't change under you
       OPENSHIFT_API_SHA: a9b3f04dd8db4c20aacca607afeff8ddbc25d863
     steps:
       - name: Checkout code
