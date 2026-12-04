@@ -96,5 +96,5 @@ jobs:
           args: >-
             -strict -summary
             -schema-location default
-            -schema-location https://raw.githubusercontent.com/openshift/openshift-json-schema/master/{{.ResourceKind}}-{{.ResourceAPIVersion}}.json
+            -schema-location https://raw.githubusercontent.com/garethr/openshift-json-schema/master/master-standalone/{{.ResourceKind}}.json
             k8s/
