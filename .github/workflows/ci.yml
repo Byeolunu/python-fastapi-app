@@ -93,4 +93,4 @@ jobs:
       - name: Validate Kubernetes manifests
         uses: docker://ghcr.io/yannh/kubeconform:latest
         with:
-            args: -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/openshift/openshift-json-schema/master/{{.NormalizedKubernetesVersion}}-standalone-strict/{{.ResourceKind}}.json' k8s/
+          args: -strict -summary -schema-location default -schema-location 'https://raw.githubusercontent.com/openshift/openshift-json-schema/master/{{.ResourceKind}}-{{.ResourceAPIVersion}}.json' k8s/
